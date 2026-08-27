@@ -1,0 +1,13 @@
+[package]
+name = "bolt"
+version = "0.1.0"
+edition = "2024"
+description = "Thunderstorm in the terminal"
+license = "MIT"
+readme = "README.md"
+keywords = ["terminal", "tui", "lightning", "screensaver"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+crossterm = "0.28"
+fastrand = "2"
