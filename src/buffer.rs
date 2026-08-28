@@ -123,22 +123,6 @@ impl FrameBuffer {
         }
     }
 
-    pub fn stamp_flash(&mut self, cx: f32, amount: f32) {
-        if amount <= 0.0 {
-            return;
-        }
-        let spread = (self.width as f32 * 0.42).max(8.0);
-        let floor = self.height.saturating_sub(7);
-        for x in 0..self.width {
-            let dx = (x as f32 - cx) / spread;
-            let g = (-dx * dx * 2.2).exp();
-            for y in floor..self.height {
-                let fade = (y - floor) as f32 / 7.0;
-                self.add(x as i32, y as i32, amount * g * (0.35 + 0.65 * fade));
-            }
-        }
-    }
-
     pub fn flush(&self, pal: Palette, out: &mut impl Write) -> io::Result<()> {
         let mut line = String::with_capacity(self.width * 24);
 

@@ -134,40 +134,51 @@ impl Storm {
     }
 
     fn tick_blasts(&mut self, dt: f32, buf: &mut FrameBuffer) {
+        let ground = buf.height() as f32 - 1.0;
         for blast in &mut self.blasts {
             blast.age += dt;
-            let flash = (-blast.age * 7.5).exp();
-            buf.stamp_flash(blast.x, flash * 1.15 * blast.power);
+            let p = blast.power;
+            let core_amt = (-blast.age * 5.4).exp() * 1.2 * p;
+            let core_r = (5.0 + blast.age * 18.0) * p.sqrt().clamp(0.7, 1.4);
+            buf.stamp_disk(blast.x, blast.y, core_r, core_amt);
+            buf.stamp_disk(blast.x, blast.y, core_r * 0.42, core_amt * 0.85);
 
-            let ring_r = blast.age * (62.0 + 22.0 * blast.power);
-            let ring_amt = (1.0 - blast.age / 0.55).clamp(0.0, 1.0);
+            let ring_r = 5.0 + blast.age * (58.0 + 16.0 * p);
+            let ring_amt = (1.0 - blast.age / 0.5).clamp(0.0, 1.0);
             if ring_amt > 0.02 {
                 buf.stamp_ring(
                     blast.x,
                     blast.y,
                     ring_r,
-                    1.3 + 0.7 * blast.power,
-                    0.95 * ring_amt * blast.power.min(1.25),
+                    1.5 + 0.5 * p,
+                    0.9 * ring_amt * p.min(1.25),
                 );
                 buf.stamp_ring(
                     blast.x,
                     blast.y,
                     ring_r * 0.55,
                     1.1,
-                    0.45 * ring_amt * blast.power.min(1.1),
+                    0.35 * ring_amt * p.min(1.1),
                 );
             }
 
-            for p in &mut blast.particles {
-                p.vy += 95.0 * dt;
-                p.step(dt);
-                let t = p.life_t();
-                buf.stamp_disk(p.x, p.y, 0.9 + 0.6 * t, 0.7 * t);
+            for particle in &mut blast.particles {
+                particle.vy += 160.0 * dt;
+                particle.step(dt);
+                if particle.y > ground {
+                    particle.y = ground;
+                    particle.vy = 0.0;
+                    particle.vx *= 0.72;
+                    particle.life -= dt * 2.5;
+                }
+                let t = particle.life_t();
+                buf.stamp_disk(particle.x, particle.y, 0.7 + 0.45 * t, 0.7 * t);
             }
-            let floor = buf.height() as f32 + 4.0;
-            blast.particles.retain(|p| p.life > 0.0 && p.y < floor);
+            blast
+                .particles
+                .retain(|particle| particle.life > 0.0 && particle.y <= ground + 0.5);
         }
-        self.blasts.retain(|b| b.age < 0.75);
+        self.blasts.retain(|b| b.age < 0.65);
     }
 
     fn tick_sparks(&mut self, dt: f32, w: f32, h: f32, buf: &mut FrameBuffer) {
@@ -218,17 +229,18 @@ impl Particle {
 impl Blast {
     fn from_strike(hit: Strike, height: f32) -> Self {
         let y = height - 1.0;
-        let n = (12.0 + hit.thickness * 14.0) as usize + fastrand::usize(0..10);
+        let n = (14.0 + hit.thickness * 12.0) as usize + fastrand::usize(0..8);
         let mut particles = Vec::with_capacity(n);
         for _ in 0..n {
-            let spread = -std::f32::consts::PI + fastrand::f32() * std::f32::consts::PI;
-            let speed = 22.0 + fastrand::f32() * 64.0;
-            let life = 0.28 + fastrand::f32() * 0.42;
+            let side = if fastrand::bool() { 1.0 } else { -1.0 };
+            let speed = 16.0 + fastrand::f32() * 42.0;
+            let hop = 6.0 + fastrand::f32() * 22.0;
+            let life = 0.22 + fastrand::f32() * 0.32;
             particles.push(Particle {
-                x: hit.at.x + (fastrand::f32() - 0.5) * 2.0,
-                y: y - fastrand::f32() * 2.0,
-                vx: spread.cos() * speed,
-                vy: spread.sin() * speed * 0.85 - 18.0,
+                x: hit.at.x + (fastrand::f32() - 0.5) * 1.5,
+                y,
+                vx: side * speed,
+                vy: -hop,
                 life,
                 max_life: life,
             });
