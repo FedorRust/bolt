@@ -156,7 +156,7 @@ USAGE:
     bolt [OPTIONS]
 
 OPTIONS:
-    -c, --color <COLOR>  blue, gold, violet, green, red, cyan  [default: blue]
+    -c, --color <COLOR>  blue, gold, violet, green, red, cyan, orange, ice  [default: blue]
     -h, --help           Print help
 
 KEYS:

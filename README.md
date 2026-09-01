@@ -24,10 +24,10 @@ Colors (set at launch, then restart to change):
 
 ```bash
 bolt -c gold
-bolt --color violet
+bolt --color ice
 ```
 
-`blue` (default), `gold`, `violet`, `green`, `red`, `cyan`.
+`blue` (default), `gold`, `violet`, `green`, `red`, `cyan`, `orange`, `ice`.
 
 Quit with `q` or `Esc`.
 

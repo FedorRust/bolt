@@ -37,7 +37,7 @@ pub struct Palette {
     pub bg: Rgb,
 }
 
-const NAMES: &str = "blue, gold, violet, green, red, cyan";
+const NAMES: &str = "blue, gold, violet, green, red, cyan, orange, ice";
 
 impl Palette {
     pub fn from_name(name: &str) -> Result<Self, String> {
@@ -48,6 +48,8 @@ impl Palette {
             "green" => Ok(Self::green()),
             "red" => Ok(Self::red()),
             "cyan" => Ok(Self::cyan()),
+            "orange" => Ok(Self::orange()),
+            "ice" => Ok(Self::ice()),
             other => Err(format!("unknown color '{other}'. try: {NAMES}")),
         }
     }
@@ -74,6 +76,14 @@ impl Palette {
 
     fn cyan() -> Self {
         Self::make(230, 255, 255, 0, 210, 220, 0, 6, 10)
+    }
+
+    fn orange() -> Self {
+        Self::make(255, 244, 220, 255, 112, 32, 10, 3, 0)
+    }
+
+    fn ice() -> Self {
+        Self::make(248, 252, 255, 160, 220, 255, 4, 8, 14)
     }
 
     fn make(cr: u8, cg: u8, cb: u8, rr: u8, rg: u8, rb: u8, br: u8, bg: u8, bb: u8) -> Self {
@@ -110,7 +120,8 @@ mod tests {
     #[test]
     fn parses_known_colors() {
         assert!(Palette::from_name("blue").is_ok());
-        assert!(Palette::from_name("GOLD").is_ok());
+        assert!(Palette::from_name("orange").is_ok());
+        assert!(Palette::from_name("ICE").is_ok());
         assert!(Palette::from_name("nope").is_err());
     }
 }
